@@ -15,10 +15,12 @@ def build_langs_list(langs):
 date = datetime.now().strftime("%Y-%m-%d")
 langs = []
 # Step 1: Iterate each runtime.
-for lang in LANGS_HOME.glob("*/"):
+for lang in LANGS_HOME.iterdir():
+    if lang.is_file(): continue
     langs.append(lang)
     runtimes = []
-    for runtime in lang.glob("*/"):
+    for runtime in lang.iterdir():
+        if runtime.is_file(): continue
         release_json_path = runtime / "release.json"
 
         # Step 2: Skip runtimes without a release.json or without a version change.
@@ -81,7 +83,7 @@ replace_region(LANGS_HOME / "docs.md", "<!-- List Start -->", "<!-- List End -->
 # Step 6: Push to GitHub.
 git("add", ".", cwd=REPO_HOME)
 git("commit", "-m", "Add release documentation generation", cwd=REPO_HOME)
-for tag in RELEASES_HOME.glob("*/"): git("tag", tag.name, cwd=REPO_HOME)
+for tag in RELEASES_HOME.iterdir(): git("tag", tag.name, cwd=REPO_HOME)
 git("push", cwd=REPO_HOME)
 git("push", "--tags", cwd=REPO_HOME)
 
