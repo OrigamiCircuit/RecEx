@@ -2,6 +2,8 @@ from shared import *
 from datetime import datetime, timezone
 import shutil, zipfile
 
+RELEASES_HOME.mkdir(parents=True, exist_ok=True)
+
 def build_installation_table(alignments: dict, history):
     header = "|" + "|".join(alignments.keys()) + "|"
     aligns = "|" + "|".join([{"left":":-","center":":-:","right":"-:"}[header] for header in alignments.values()]) + "|"
