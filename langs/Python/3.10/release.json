@@ -40,6 +40,12 @@
             "Date": "2026-12-18",
             "Source": "[RecEx.py](https://github.com/OrigamiCircuit/RecEx/releases/download/Python-310.0.0.0/RecEx.py)",
             "Archive": "[RecEx-Python-310.0.0.0.zip](https://github.com/OrigamiCircuit/RecEx/releases/download/Python-310.0.0.0/RecEx-Python-310.0.0.0.zip)"
+        },
+        {
+            "Version": "310.0.0.0",
+            "Date": "2026-12-18",
+            "Source": "[RecEx.py](https://github.com/OrigamiCircuit/RecEx/releases/download/Python-310.0.0.0/RecEx.py)",
+            "Archive": "[RecEx-Python-310.0.0.0.zip](https://github.com/OrigamiCircuit/RecEx/releases/download/Python-310.0.0.0/RecEx-Python-310.0.0.0.zip)"
         }
     ]
 }
