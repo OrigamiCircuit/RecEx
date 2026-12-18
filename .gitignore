@@ -1,6 +1,2 @@
 .local/
 .vscode/
-# Temporary until I'm ready to release!
-# Just trying to get all workflows working! 
-langs/Python/*/src/
-langs/Python/*/release.json

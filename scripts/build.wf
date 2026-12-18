@@ -10,9 +10,9 @@ def build_installation_table(alignments: dict, history):
     body = "\n".join([("|" + "|".join([item.get(header, "") for header in alignments]) + "|") for item in reversed(history)])
     return f"\n{header}\n{aligns}\n{body}\n"
 def build_runtimes_list(lang, runtimes: list[Path]):
-    return "\n"+"\n".join([f"[{lang}-{runtime.name}]({runtime.name}/docs.md)" for runtime in runtimes])+"\n"
+    return "\n"+"\n".join([f"- [{lang}-{runtime.name}]({runtime.name}/docs.md)" for runtime in runtimes])+"\n"
 def build_langs_list(langs):
-    return "\n"+"\n".join([f"[{lang.name}]({lang.name}/docs.md)" for lang in langs])+"\n"
+    return "\n"+"\n".join([f"- [{lang.name}]({lang.name}/docs.md)" for lang in langs])+"\n"
 
 date = datetime.now().strftime("%Y-%m-%d")
 langs = []
@@ -75,7 +75,7 @@ for lang in LANGS_HOME.iterdir():
                                     archive_path = Path(destination) / file_path.relative_to(source_path)
                                     archive.write(file_path, archive_path.as_posix())
         release_json_data["history"].append(components)
-        with release_json_path.open("w", encoding="utf-8") as release_json_file: json.dump(release_json_data, release_json_file)
+        with release_json_path.open("w", encoding="utf-8") as release_json_file: json.dump(release_json_data, release_json_file, indent=4)
 
         # Step 5: Write Markdown files.
         replace_region(runtime / "installation.md", "<!-- Table Start -->", "<!-- Table End -->", build_installation_table(alignments, release_json_data["history"]))
