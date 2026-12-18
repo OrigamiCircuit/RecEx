@@ -1,0 +1,7 @@
+.local/
+.vscode/
+# Temporary until I'm ready to release!
+# Just trying to get all workflows working! 
+langs/*/*/src/
+langs/*/*/release.json
+.github

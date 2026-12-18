@@ -1,0 +1,92 @@
+from shared import *
+from datetime import datetime, timezone
+import shutil, zipfile
+
+def build_installation_table(alignments: dict, history):
+    header = "|" + "|".join(alignments.keys()) + "|"
+    aligns = "|" + "|".join([{"left":":-","center":":-:","right":"-:"}[header] for header in alignments.values()]) + "|"
+    body = "\n".join([("|" + "|".join([item.get(header, "") for header in alignments]) + "|") for item in reversed(history)])
+    return f"{header}\n{aligns}\n{body}"
+def build_runtimes_list(lang, runtimes: list[Path]):
+    return "\n".join([f"[{lang}-{runtime.name}]({runtime.name}/docs.md)" for runtime in runtimes])
+def build_langs_list(langs):
+    return "\n".join([f"[{lang.name}]({lang.name}/docs.md)" for lang in langs])
+
+date = datetime.now().strftime("%Y-%m-%d")
+langs = []
+# Step 1: Iterate each runtime.
+for lang in LANGS_HOME.glob("*/"):
+    langs.append(lang)
+    runtimes = []
+    for runtime in lang.glob("*/"):
+        release_json_path = runtime / "release.json"
+
+        # Step 2: Skip runtimes without a release.json or without a version change.
+        if not release_json_path.exists(): continue
+        runtimes.append(runtime)
+        (runtime / "usage.md").touch(exist_ok=True)
+        (runtime / "docs.md").touch(exist_ok=True)
+        with release_json_path.open("r+", encoding="utf-8") as release_json_file: release_json_data = json.load(release_json_file)
+        parent_release_json_response = git("show", f"{os.getenv('BEFORE_SHA')}:{release_json_path.relative_to(REPO_HOME).as_posix()}", cwd=REPO_HOME, capture_output=True, text=True)
+        if parent_release_json_response.returncode == 0 and json.loads(parent_release_json_response.stdout)["version"] == release_json_data["version"]: continue
+        format_values = {
+            "date": date,
+            "version": release_json_data["version"],
+            "language": lang.name,
+            "runtime": runtime.name
+        }
+
+        RELEASE_HOME = RELEASES_HOME / "{language}-{version}".format(**format_values)
+        RELEASE_HOME.mkdir(parents=True, exist_ok=True)
+
+        # Step 3: Run publish.wf if available.
+        publish_wf_path = runtime / "publish.wf"
+        if publish_wf_path.is_file():
+            format_values_json = json.dumps(format_values, separators=(",", ":"))
+            publish_response = subprocess.run([sys.executable, str(publish_wf_path)], input=format_values_json, cwd=runtime, capture_output=True, text=True)
+            if publish_response.returncode == 0: format_values.update(json.loads(publish_response.stdout))
+
+        # Step 4: Resolve version.
+        alignments = {}
+        components = {}
+        for asset in release_json_data["assets"]:
+            asset: dict
+            if "header" in asset:
+                alignments[asset["header"]] = asset.get("align", "left")
+                text_component: str = asset["text"].format(**format_values)
+                if "link" in asset:
+                    link_component = asset["link"].format(**format_values)
+                    text_component = f"[{text_component}]({link_component})"
+                components[asset["header"]] = text_component
+            match asset.get("type", ""):
+                case "file": shutil.copy2(runtime / asset["path"], RELEASE_HOME / asset["name"].format(**format_values))
+                case "zip":
+                    with zipfile.ZipFile(RELEASE_HOME / asset["name"].format(**format_values), mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+                        for source, destination in asset["paths"].items():
+                            source_path: Path = runtime / source
+                            if source_path.is_file(): archive.write(source_path, destination)
+                            else:
+                                for file_path in source_path.rglob("*"):
+                                    if file_path.is_dir(): continue
+                                    archive_path = Path(destination) / file_path.relative_to(source_path)
+                                    archive.write(file_path, archive_path.as_posix())
+        release_json_data["history"].append(components)
+        with release_json_path.open("w", encoding="utf-8") as release_json_file: json.dump(release_json_data, release_json_file)
+
+        # Step 5: Write Markdown files.
+        replace_region(runtime / "installation.md", "<!-- Table Start -->", "<!-- Table End -->", build_installation_table(alignments, release_json_data["history"]))
+    replace_region(lang / "docs.md", "<!-- List Start -->", "<!-- List End -->", build_runtimes_list(lang.name, runtimes))
+replace_region(LANGS_HOME / "docs.md", "<!-- List Start -->", "<!-- List End -->", build_langs_list(langs))
+
+# Step 6: Push to GitHub.
+git("add", ".", cwd=REPO_HOME)
+git("commit", "-m", "Add release documentation generation", cwd=REPO_HOME)
+for tag in RELEASES_HOME.glob("*/"): git("tag", tag.name, cwd=REPO_HOME)
+git("push", cwd=REPO_HOME)
+git("push", "--tags", cwd=REPO_HOME)
+
+# Step 7: Create GitHub Releases.
+for release in RELEASES_HOME.glob("*/"):
+    assets = [str(path) for path in release.iterdir()]
+    if not assets: continue
+    gh("release", "create", release.name, *assets, "--generate-notes", "--verify-tag", cwd=REPO_HOME, check=True)
