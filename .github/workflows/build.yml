@@ -2,7 +2,7 @@ name: Build releases
 
 on:
   push:
-    branches: [ mine ]
+    branches: [ main ]
 
 permissions:
   contents: write
