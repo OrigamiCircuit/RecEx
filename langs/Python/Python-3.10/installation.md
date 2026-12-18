@@ -1,3 +1,10 @@
+# Installation Instructions
+
+## Manual Installation
+
+1. Download the source file for your desired RecEx version.
+2. Add the downloaded file to your project's folder.
+
 <!-- Table Start -->
 |Version|Date|Source|Archive|
 |:-:|:-:|:-|:-|

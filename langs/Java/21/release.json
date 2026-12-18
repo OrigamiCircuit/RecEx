@@ -1,1 +1,45 @@
-{"version": "21.0.0.0", "assets": [{"header": "Version", "type": "text", "align": "center", "text": "{version}"}, {"header": "Date", "type": "text", "align": "center", "text": "{date}"}, {"header": "Source", "type": "file", "align": "left", "text": "RecEx.java", "link": "https://github.com/OrigamiCircuit/RecEx/releases/download/{language}-{version}/RecEx.java", "name": "RecEx.java", "path": "src/org/origamicircuit/recex/RecEx.java"}, {"header": "Archive", "type": "zip", "align": "left", "text": "RecEx-{language}-{version}.zip", "link": "https://github.com/OrigamiCircuit/RecEx/releases/download/{language}-{version}/RecEx-{language}-{version}.zip", "name": "RecEx-{language}-{version}.zip", "paths": {"src/org": "org"}}], "history": [{"Version": "21.0.0.0", "Date": "2026-12-18", "Source": "[RecEx.java](https://github.com/OrigamiCircuit/RecEx/releases/download/Java-21.0.0.0/RecEx.java)", "Archive": "[RecEx-Java-21.0.0.0.zip](https://github.com/OrigamiCircuit/RecEx/releases/download/Java-21.0.0.0/RecEx-Java-21.0.0.0.zip)"}]}
+{
+    "version": "21.0.0.0",
+    "assets": [
+        {
+            "header": "Version",
+            "type": "text",
+            "align": "center",
+            "text": "{version}"
+        },
+        {
+            "header": "Date",
+            "type": "text",
+            "align": "center",
+            "text": "{date}"
+        },
+        {
+            "header": "Source",
+            "type": "file",
+            "align": "left",
+            "text": "RecEx.java",
+            "link": "https://github.com/OrigamiCircuit/RecEx/releases/download/{language}-{version}/RecEx.java",
+            "name": "RecEx.java",
+            "path": "src/org/origamicircuit/recex/RecEx.java"
+        },
+        {
+            "header": "Archive",
+            "type": "zip",
+            "align": "left",
+            "text": "RecEx-{language}-{version}.zip",
+            "link": "https://github.com/OrigamiCircuit/RecEx/releases/download/{language}-{version}/RecEx-{language}-{version}.zip",
+            "name": "RecEx-{language}-{version}.zip",
+            "paths": {
+                "src/org": "org"
+            }
+        }
+    ],
+    "history": [
+        {
+            "Version": "21.0.0.0",
+            "Date": "2026-12-18",
+            "Source": "[RecEx.java](https://github.com/OrigamiCircuit/RecEx/releases/download/Java-21.0.0.0/RecEx.java)",
+            "Archive": "[RecEx-Java-21.0.0.0.zip](https://github.com/OrigamiCircuit/RecEx/releases/download/Java-21.0.0.0/RecEx-Java-21.0.0.0.zip)"
+        }
+    ]
+}

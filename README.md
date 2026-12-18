@@ -1,3 +1,7 @@
+## Repository Status
+
+This repository is currently under development and structuring. Its contents and documentation are incomplete and may change as the project evolves.
+
 ## Version Naming Scheme
 RecEx uses a four-part version number in the following format:
 
