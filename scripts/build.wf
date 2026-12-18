@@ -8,11 +8,11 @@ def build_installation_table(alignments: dict, history):
     header = "|" + "|".join(alignments.keys()) + "|"
     aligns = "|" + "|".join([{"left":":-","center":":-:","right":"-:"}[header] for header in alignments.values()]) + "|"
     body = "\n".join([("|" + "|".join([item.get(header, "") for header in alignments]) + "|") for item in reversed(history)])
-    return f"{header}\n{aligns}\n{body}"
+    return f"\n{header}\n{aligns}\n{body}\n"
 def build_runtimes_list(lang, runtimes: list[Path]):
-    return "\n".join([f"[{lang}-{runtime.name}]({runtime.name}/docs.md)" for runtime in runtimes])
+    return "\n"+"\n".join([f"[{lang}-{runtime.name}]({runtime.name}/docs.md)" for runtime in runtimes])+"\n"
 def build_langs_list(langs):
-    return "\n".join([f"[{lang.name}]({lang.name}/docs.md)" for lang in langs])
+    return "\n"+"\n".join([f"[{lang.name}]({lang.name}/docs.md)" for lang in langs])+"\n"
 
 date = datetime.now().strftime("%Y-%m-%d")
 langs = []
