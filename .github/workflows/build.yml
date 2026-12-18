@@ -1,0 +1,38 @@
+name: Build releases
+
+on:
+  push: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+    - name: Fetch previous commit
+      run: git fetch --no-tags --depth=1 origin ${{ github.event.before }}
+
+    - name: Configure Git identity
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+    - name: Add shared Python scripts to PYTHONPATH
+      shell: bash
+      run: echo "PYTHONPATH=$GITHUB_WORKSPACE/scripts" >> $GITHUB_ENV
+
+    - name: Run release script
+      env:
+        BEFORE_SHA: ${{ github.event.before }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: python scripts/build.wf
